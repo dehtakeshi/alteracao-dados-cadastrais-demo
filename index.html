@@ -34,10 +34,6 @@ body { margin: 0; } .ac-page{background:var(--edu-color-mode-neutral-background-
 .ac-page[data-edu-mode=mobile] .dc-success .edu-button{width:100%}
 .ac-page[data-edu-mode=mobile] .dc-main .edu-text-heading-24-bold{font-size:var(--edu-primitive-typography-font-size-20)}
 .ac-page[data-edu-mode=mobile] .dc-main .edu-text-body-20-regular{font-size:var(--edu-primitive-typography-font-size-16)}
-.dc-select-content{position:absolute;left:0;top:calc(100% + 4px);z-index:50}
-.dc-select-menu{width:max-content;min-width:100%}
-.ac-page[data-edu-mode=mobile] .dc-select-content{right:0}
-.ac-page[data-edu-mode=mobile] .dc-select-menu{width:100%}
 [tabindex="-1"]:focus{outline:none}
 [hidden]{display:none!important}
 </style>
@@ -86,21 +82,6 @@ body { margin: 0; } .ac-page{background:var(--edu-color-mode-neutral-background-
             <span class="edu-text-field__error-chip" id="cpf-message" hidden></span>
           </div>
         </div>
-        <!-- Aparece quando o CPF tem 11 dígitos (igual ao fluxo de forma de pagamento) -->
-        <div class="edu-field-select edu-field-select--large edu-field-select--default ac-field" id="aluno-field" hidden>
-          <label class="edu-field-select__label" for="aluno" id="aluno-label">Aluno(a)</label>
-          <div class="edu-field-select__box">
-            <button type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="aluno-list" aria-labelledby="aluno-label aluno" data-state="closed" data-placeholder="" class="edu-field-select__trigger" id="aluno"><span class="edu-field-select__value"><span id="aluno-value">Selecione o nome e a modalidade</span></span><span aria-hidden="true" class="edu-field-select__chevron"><svg aria-hidden="true" class="edu-mono-icon" fill="none" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="color:currentcolor;display:inline-block;flex:0 0 auto;height:24px;width:24px"><g>
-<g>
-<path d="M8 10L12 14L16 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-</g>
-</g></svg></span></button>
-            <span class="edu-field-select__error-chip" id="aluno-message" hidden></span>
-            <div class="edu-field-select__content edu-field-select__content--default dc-select-content" id="aluno-content" hidden>
-              <div role="listbox" id="aluno-list" aria-labelledby="aluno-label" tabindex="-1" class="edu-select-menu edu-select-menu--default dc-select-menu"></div>
-            </div>
-          </div>
-        </div>
         <button type="submit" class="edu-button edu-button--primary edu-button--large  ac-login__submit"><span>Acessar</span></button>
       </form>
     </section>
@@ -111,15 +92,14 @@ body { margin: 0; } .ac-page{background:var(--edu-color-mode-neutral-background-
         <h1 class="ac-title edu-text-heading-24-bold" id="form-title" tabindex="-1">Alterar dados cadastrais</h1>
         <p class="ac-description edu-text-body-20-regular js-desc">Mantenha seus dados de contato atualizados para receber as comunicações da sua bolsa de estudo.</p>
       </div>
-      <form class="ac-card dc-card" id="data-form" novalidate aria-labelledby="card-title">
-        <h2 class="dc-card__title edu-text-heading-24-bold js-card-title" id="card-title">Dados do responsável</h2>
+      <form class="ac-card dc-card" id="data-form" novalidate aria-labelledby="form-title">
         <div class="dc-fields">
           <div class="edu-text-field edu-text-field--medium edu-text-field--checkout">
-            <label class="edu-text-field__label" for="resp-cpf">CPF do responsável</label>
+            <label class="edu-text-field__label" for="resp-cpf">CPF</label>
             <div class="edu-text-field__box"><input class="edu-text-field__input" id="resp-cpf" value="" disabled aria-describedby="locked-hint"></div>
           </div>
           <div class="edu-text-field edu-text-field--medium edu-text-field--checkout">
-            <label class="edu-text-field__label" for="resp-nome">Nome do responsável</label>
+            <label class="edu-text-field__label" for="resp-nome">Nome</label>
             <div class="edu-text-field__box"><input class="edu-text-field__input" id="resp-nome" value="" disabled aria-describedby="locked-hint"></div>
           </div>
           <div class="edu-text-field edu-text-field--medium edu-text-field--checkout" id="cel-field">
@@ -250,87 +230,16 @@ body { margin: 0; } .ac-page{background:var(--edu-color-mode-neutral-background-
   var validCel = function (v) { var d = digits(v); return (d.length === 11 && d[2] === '9') || d.length === 10; };
   var validEmail = function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); };
 
-  // ---------- Tela 1 · Campo Aluno(a) ----------
-  // Alunos vinculados ao CPF do responsável (mesma lista de demonstração do fluxo de forma de pagamento).
-  var ALUNOS = [
-    { value: 'paula-graduacao', label: 'Paula Teles | Graduação' },
-    { value: 'antonio-basica', label: 'Antonio Gael | Educação Básica' },
-    { value: 'beatriz-basica', label: 'Beatriz Oliveira | Educação Básica' },
-    { value: 'joao-pos', label: 'João Teles | Pós-graduação' }
-  ];
-  var aluno = { value: '', active: 0, open: false, lastCpf: '' };
-  var trigger = $('aluno'), list = $('aluno-list'), content = $('aluno-content');
-  ALUNOS.forEach(function (o, i) {
-    var el = document.createElement('div');
-    el.setAttribute('role', 'option'); el.id = 'aluno-opt-' + i; el.className = 'edu-field-select__item';
-    el.setAttribute('aria-selected', 'false'); el.setAttribute('data-state', 'unchecked'); el.dataset.index = i;
-    el.innerHTML = '<span></span>'; el.firstChild.textContent = o.label;
-    el.addEventListener('mousedown', function (e) { e.preventDefault(); });
-    el.addEventListener('mouseenter', function () { highlight(i); });
-    el.addEventListener('click', function () { choose(i); });
-    list.appendChild(el);
-  });
-  function highlight(i) {
-    aluno.active = i;
-    Array.prototype.forEach.call(list.children, function (el, j) { if (j === i) el.setAttribute('data-highlighted', ''); else el.removeAttribute('data-highlighted'); });
-    list.setAttribute('aria-activedescendant', 'aluno-opt-' + i);
-  }
-  function openList(open) {
-    aluno.open = open; content.hidden = !open;
-    trigger.setAttribute('aria-expanded', String(open)); trigger.setAttribute('data-state', open ? 'open' : 'closed');
-    if (open) { var sel = ALUNOS.findIndex(function (o) { return o.value === aluno.value; }); highlight(sel < 0 ? 0 : sel); list.focus(); }
-  }
-  function choose(i) {
-    var o = ALUNOS[i]; aluno.value = o.value;
-    $('aluno-value').textContent = o.label; trigger.removeAttribute('data-placeholder');
-    Array.prototype.forEach.call(list.children, function (el, j) { el.setAttribute('aria-selected', String(j === i)); el.setAttribute('data-state', j === i ? 'checked' : 'unchecked'); });
-    setSelectError('');
-    openList(false); trigger.focus();
-  }
-  function setSelectError(msg) {
-    $('aluno-field').classList.toggle('edu-field-select--error', !!msg);
-    var m = $('aluno-message'); m.textContent = msg; m.hidden = !msg;
-    if (msg) { trigger.setAttribute('aria-invalid', 'true'); trigger.setAttribute('aria-describedby', 'aluno-message'); }
-    else { trigger.removeAttribute('aria-invalid'); trigger.removeAttribute('aria-describedby'); }
-  }
-  function resetAluno() {
-    aluno.value = ''; $('aluno-value').textContent = 'Selecione o nome e a modalidade'; trigger.setAttribute('data-placeholder', '');
-    Array.prototype.forEach.call(list.children, function (el) { el.setAttribute('aria-selected', 'false'); el.setAttribute('data-state', 'unchecked'); });
-    setSelectError(''); openList(false);
-  }
-  function syncAlunoField() {
-    var d = digits($('cpf').value), show = d.length === 11;
-    if (d !== aluno.lastCpf) { resetAluno(); aluno.lastCpf = d; }
-    $('aluno-field').hidden = !show;
-  }
-  trigger.addEventListener('click', function () { openList(!aluno.open); });
-  trigger.addEventListener('keydown', function (e) {
-    if (['ArrowDown', 'ArrowUp', 'Enter', ' '].indexOf(e.key) >= 0) { e.preventDefault(); openList(true); }
-  });
-  list.addEventListener('keydown', function (e) {
-    var n = ALUNOS.length;
-    if (e.key === 'ArrowDown') { e.preventDefault(); highlight(Math.min(n - 1, aluno.active + 1)); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); highlight(Math.max(0, aluno.active - 1)); }
-    else if (e.key === 'Home') { e.preventDefault(); highlight(0); }
-    else if (e.key === 'End') { e.preventDefault(); highlight(n - 1); }
-    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(aluno.active); }
-    else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); openList(false); trigger.focus(); }
-  });
-  list.addEventListener('blur', function () { setTimeout(function () { if (aluno.open && !$('aluno-field').contains(document.activeElement)) openList(false); }, 0); });
-  document.addEventListener('mousedown', function (e) { if (aluno.open && !$('aluno-field').contains(e.target)) openList(false); });
-
   // ---------- Tela 1 ----------
   $('cpf').addEventListener('input', function (e) {
     e.target.value = maskCpf(e.target.value);
     if (digits(e.target.value).length === 11) setError('cpf-field', 'cpf', 'cpf-message', '');
-    syncAlunoField();
   });
   $('login-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var cpf = $('cpf').value;
     if (digits(cpf).length !== 11) { setError('cpf-field', 'cpf', 'cpf-message', 'Informe os 11 dígitos do CPF'); $('cpf').focus(); return; }
     setError('cpf-field', 'cpf', 'cpf-message', '');
-    if (!aluno.value) { setSelectError('Selecione o nome e a modalidade'); trigger.focus(); return; }
     state.cpf = cpf; state.nome = DEMO.nome;
     state.celular = state.celular || DEMO.celular; state.email = state.email || DEMO.email;
     $('resp-cpf').value = cpf;
@@ -365,7 +274,7 @@ body { margin: 0; } .ac-page{background:var(--edu-color-mode-neutral-background-
 
   // ---------- Tela 3 ----------
   $('btn-home').addEventListener('click', function () {
-    state.cpf = ''; state.nome = ''; $('cpf').value = ''; syncAlunoField();
+    state.cpf = ''; state.nome = ''; $('cpf').value = '';
     show('login'); $('cpf').focus();
   });
 
