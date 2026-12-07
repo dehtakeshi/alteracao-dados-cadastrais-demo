@@ -26,12 +26,24 @@ body { margin: 0; } .ac-page{background:var(--edu-color-mode-neutral-background-
 .ac-page[data-edu-mode=mobile] .dc-actions{flex-direction:column-reverse;gap:var(--edu-gaps-gap-12);padding-top:var(--edu-padding-padding-4)}
 .ac-page[data-edu-mode=mobile] .dc-actions .edu-button{width:100%}
 .dc-status{margin:0;color:var(--edu-color-mode-checkout-field-error);font-size:var(--edu-primitive-typography-font-size-14);line-height:var(--edu-line-height-body)}
-.dc-success{display:flex;flex-direction:column;align-items:center;gap:var(--edu-gaps-gap-12);text-align:center;padding:var(--edu-padding-padding-16) 0}
-.ac-page[data-edu-mode=mobile] .dc-success{padding:var(--edu-padding-padding-12) 0}
-.dc-success__icon{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:var(--edu-color-mode-success-foreground-fg-low-contrast);color:var(--edu-color-mode-pure-neutral-white)}
-.dc-success__text{max-width:560px;color:var(--edu-color-mode-neutral-foreground-fg-high-contrast)}
-.dc-success .edu-button{width:249px;margin-top:var(--edu-padding-padding-12)}
-.ac-page[data-edu-mode=mobile] .dc-success .edu-button{width:100%}
+.dc-modal{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:var(--edu-padding-padding-24) var(--edu-padding-padding-16);background:var(--edu-color-mode-overlays-overlay-black-4);animation:dc-fade .2s ease-out}
+.dc-modal[hidden]{display:none}
+.dc-modal__dialog{box-sizing:border-box;width:610px;max-width:100%;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:var(--edu-gaps-gap-24);padding:var(--edu-padding-padding-48) var(--edu-padding-padding-56);background:var(--edu-color-mode-pure-neutral-white);border-radius:var(--edu-radius-radius-10);box-shadow:var(--edu-effect-shadows-shadow-modal);animation:dc-pop .2s ease-out}
+.dc-modal__header{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--edu-gaps-gap-16)}
+.dc-modal__title{margin:0;color:var(--edu-color-mode-highlight-background-bg-tint-01);font-weight:var(--edu-primitive-typography-font-weight-extra-bold)}
+.dc-modal__title:focus{outline:none}
+.dc-modal__close{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;background:none;border-radius:var(--edu-radius-radius-full);color:var(--edu-color-mode-neutral-foreground-fg-high-contrast);cursor:pointer}
+.dc-modal__close:hover{background:var(--edu-color-mode-overlays-overlay-black-1)}
+.dc-modal__close:focus-visible{outline:2px solid var(--edu-color-mode-highlight-background-bg-tint-01);outline-offset:2px}
+.dc-modal__body{margin:0;color:var(--edu-color-mode-neutral-foreground-fg-high-contrast)}
+.dc-modal__actions .edu-button{width:100%}
+.ac-page[data-edu-mode=mobile] .dc-modal__dialog{width:345px;padding:var(--edu-padding-padding-48) var(--edu-padding-padding-24)}
+.ac-page[data-edu-mode=mobile] .dc-modal__title{font-size:var(--edu-primitive-typography-font-size-20)}
+.ac-page[data-edu-mode=mobile] .dc-modal__body{font-size:var(--edu-primitive-typography-font-size-16)}
+body.dc-modal-open{overflow:hidden}
+@keyframes dc-fade{from{opacity:0}to{opacity:1}}
+@keyframes dc-pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.dc-modal,.dc-modal__dialog{animation:none}}
 .ac-page[data-edu-mode=mobile] .dc-main .edu-text-heading-24-bold{font-size:var(--edu-primitive-typography-font-size-20)}
 .ac-page[data-edu-mode=mobile] .dc-main .edu-text-body-20-regular{font-size:var(--edu-primitive-typography-font-size-16)}
 [tabindex="-1"]:focus{outline:none}
@@ -126,27 +138,24 @@ body { margin: 0; } .ac-page{background:var(--edu-color-mode-neutral-background-
       </form>
     </section>
 
-    <!-- ===== Tela 3 · Dados atualizados ===== -->
-    <section class="ac-section" aria-labelledby="success-title" id="screen-success" hidden>
-      <div class="ac-heading">
-        <p class="ac-title edu-text-heading-24-bold">Alterar dados cadastrais</p>
-        <p class="ac-description edu-text-body-20-regular js-desc">Mantenha seus dados de contato atualizados para receber as comunicações da sua bolsa de estudo.</p>
-      </div>
-      <div class="ac-card dc-card">
-        <div class="dc-success" role="status">
-          <span class="dc-success__icon" aria-hidden="true"><svg fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="28" height="28"><g>
-<path d="M3 12.5L9.5 18.5L21 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-</g></svg></span>
-          <h1 class="dc-card__title edu-text-heading-24-bold js-card-title" id="success-title" tabindex="-1">Dados atualizados com sucesso!</h1>
-          <p class="dc-success__text edu-text-body-16-regular">Seu celular e seu e-mail foram salvos. Vamos usar esses dados para falar com você sobre a sua bolsa de estudo.</p>
-          <button type="button" class="edu-button edu-button--checkout edu-button--medium" id="btn-home"><span>Voltar ao início</span></button>
-        </div>
-      </div>
-    </section>
 
   </main>
 
   <footer class="edu-site-footer ac-footer" id="footer" data-edu-mode="desktop"><div class="edu-site-footer__legal"><p>© 2026 Educa Mais Brasil.<br>Todos os direitos reservados</p></div></footer>
+
+  <!-- ===== Modal · Dados atualizados ===== -->
+  <div class="dc-modal" id="success-modal" hidden>
+    <div class="dc-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="success-title" aria-describedby="success-text">
+      <div class="dc-modal__header">
+        <h2 class="dc-modal__title edu-text-heading-24-bold" id="success-title" tabindex="-1">Dados atualizados com sucesso!</h2>
+        <button type="button" class="dc-modal__close" id="btn-close-modal" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <p class="dc-modal__body edu-text-body-20-regular" id="success-text">Seu celular e seu e-mail foram salvos. Vamos usar esses dados para falar com você sobre a sua bolsa de estudo.</p>
+      <div class="dc-modal__actions">
+        <button type="button" class="edu-button edu-button--checkout edu-button--large" id="btn-home"><span>Voltar ao início</span></button>
+      </div>
+    </div>
+  </div>
 </div>
 </div>
 
@@ -202,12 +211,11 @@ body { margin: 0; } .ac-page{background:var(--edu-color-mode-neutral-background-
     state.screen = screen;
     $('screen-login').hidden = screen !== 'login';
     $('screen-form').hidden = screen !== 'form';
-    $('screen-success').hidden = screen !== 'success';
     page.className = screen === 'login' ? 'ac-page ac-page--login' : 'ac-page';
     $('main').className = screen === 'login' ? 'ac-main' : 'ac-main dc-main';
     renderHeader();
     window.scrollTo(0, 0);
-    var focusId = { login: 'login-title', form: 'form-title', success: 'success-title' }[screen];
+    var focusId = { login: 'login-title', form: 'form-title' }[screen];
     if (screen !== 'login') $(focusId).focus({ preventScroll: true });
   }
 
@@ -268,12 +276,33 @@ body { margin: 0; } .ac-page{background:var(--edu-color-mode-neutral-background-
     setTimeout(function () {
       state.celular = cel; state.email = email.trim();
       btn.disabled = false; btn.firstChild.textContent = 'Salvar';
-      show('success');
+      openModal();
     }, 600);
   });
 
-  // ---------- Tela 3 ----------
+  // ---------- Modal de sucesso ----------
+  var modal = $('success-modal'), lastFocus = null;
+  function focusables() { return modal.querySelectorAll('button:not([disabled])'); }
+  function openModal() {
+    lastFocus = document.activeElement;
+    modal.hidden = false; document.body.classList.add('dc-modal-open');
+    $('success-title').focus({ preventScroll: true });
+  }
+  function closeModal(restore) {
+    modal.hidden = true; document.body.classList.remove('dc-modal-open');
+    if (restore && lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+  $('btn-close-modal').addEventListener('click', function () { closeModal(true); });
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(true); });
+  modal.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.stopPropagation(); closeModal(true); return; }
+    if (e.key !== 'Tab') return;
+    var f = focusables(), first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === $('success-title'))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
   $('btn-home').addEventListener('click', function () {
+    closeModal(false);
     state.cpf = ''; state.nome = ''; $('cpf').value = '';
     show('login'); $('cpf').focus();
   });
